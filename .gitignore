@@ -1,0 +1,6 @@
+.env
+img/avatar/
+__pycache__/
+pictures/
+img/emoji/
+img/emoji.json

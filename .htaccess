@@ -1,0 +1,10 @@
+RewriteRule !^(index\.php|style\.css|llms\.txt|robots\.txt|manifest\.webmanifest|sw\.js|(js|img|font)/.+)?$ index.php [L]
+ExpiresActive on
+ExpiresByType image/png "access plus 1 month"
+ExpiresByType image/svg+xml "access plus 1 month"
+ExpiresByType image/webp "access plus 1 month"
+ExpiresByType font/woff2 "access plus 6 months"
+ExpiresByType text/css "access plus 0 seconds"
+ExpiresByType text/javascript "access plus 0 seconds"
+ExpiresByType application/javascript "access plus 0 seconds"
+ExpiresByType application/json "access plus 1 day"

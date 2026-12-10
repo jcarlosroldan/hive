@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+	<defs>
+		<radialGradient id="bloom" cx=".35" cy=".3" r=".8">
+			<stop offset="0" stop-color="#c9ffe0"/>
+			<stop offset=".5" stop-color="#4fe39a"/>
+			<stop offset="1" stop-color="#11885a"/>
+		</radialGradient>
+	</defs>
+	<g fill="url(#bloom)" opacity=".8">
+		<circle cx="32" cy="21" r="16"/>
+		<circle cx="22.5" cy="38" r="16"/>
+		<circle cx="41.5" cy="38" r="16"/>
+	</g>
+</svg>
