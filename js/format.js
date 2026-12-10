@@ -6,15 +6,33 @@ export function format(text) {
 	const [first, ...rest] = text.split('\n')
 	if (rest.length && isPicture(first)) return format(first) + format(rest.join('\n'))
 	if (text.startsWith('blob:')) return picture(text)
+	const codes = []
+	const keep = html => `\0${codes.push(html) - 1}\0`
 	return esc(text)
-		.replace(/```[\w-]*\n?([\s\S]*?)```|^ *(\|.*\|) *\n *\|[-:| ]*-[-:| ]*\| *(?:\n|$)((?: *\|.*\| *(?:\n|$))*)/gm, (match, code, head, rows) => code === undefined ? `<table><tr>${cells(head, 'th')}</tr>${rows.split('\n').filter(row => row.trim()).map(row => `<tr>${cells(row.trim(), 'td')}</tr>`).join('')}</table>` : `<pre><code>${code.replace(/\n$/, '')}</code></pre>`)
-		.replace(/`([^`\n]+)`/g, '<code>$1</code>')
-		.replace(/https?:\/\/[^\s<]+?(?=&quot;|[.,;:!?)]*(?:\s|<|$))/g, url => url.startsWith(location.origin + '/') && /^\/[\w-]+(#[\d/]+)?$/.test(url.slice(location.origin.length)) ? `<a href="${url.slice(location.origin.length)}">${url}</a>` : `<a href="${url}" target="_blank" rel="noopener">${PICTURE.test(url) ? picture(url) : url}</a>`)
-		.replace(/(^|\s)@([A-Za-z][\w.-]*\w)/g, (match, space, name) => {
+		.replace(/```[\w-]*\n?([\s\S]*?)```\n?/g, (match, code) => keep(`<pre><code>${code.replace(/\n$/, '')}</code></pre>`))
+		.replace(/`([^`\n]+)`/g, (match, code) => keep(`<code>${code}</code>`))
+		.replace(/^ *(\|.*\|) *\n *\|[-:| ]*-[-:| ]*\| *(?:\n|$)((?: *\|.*\| *(?:\n|$))*)/gm, (match, head, rows) => `<table><tr>${cells(head, 'th')}</tr>${rows.split('\n').filter(row => row.trim()).map(row => `<tr>${cells(row.trim(), 'td')}</tr>`).join('')}</table>`)
+		.replace(/(?:^ *[-*] .*(?:\n|$))+/gm, items => `<ul>${listItems(items, /^ *[-*] /)}</ul>`)
+		.replace(/(?:^ *\d+[.)] .*(?:\n|$))+/gm, items => `<ol start="${parseInt(items)}">${listItems(items, /^ *\d+[.)] /)}</ol>`)
+		.replace(/^#{1,6} (.+)(?:\n|$)/gm, '<strong class="heading">$1</strong>')
+		.replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)|https?:\/\/[^\s<]+?(?=&quot;|[.,;:!?)]*(?:\s|<|\0|$))/g, (url, label, target) => link(target || url, label))
+		.replace(/(^|\s|>)@([A-Za-z][\w.-]*\w)/g, (match, space, name) => {
 			const person = state.people.find(person => person.name.toLowerCase() === name.toLowerCase())
 			return person ? `${space}<a class="mention" href="/${person.name}">@${name}</a>` : match
 		})
-		.replace(/(^|\s)#([a-z0-9][a-z0-9-]*[a-z0-9])\b/g, (match, space, name) => state.rooms.some(room => room.kind === 'group' && room.name === name) ? `${space}<a class="mention" href="/${name}">#${name}</a>` : match)
+		.replace(/(^|\s|>)#([a-z0-9][a-z0-9-]*[a-z0-9])\b/g, (match, space, name) => state.rooms.some(room => room.kind === 'group' && room.name === name) ? `${space}<a class="mention" href="/${name}">#${name}</a>` : match)
+		.replace(/\*\*(?=\S)([^\n]*?\S)\*\*/g, '<strong>$1</strong>')
+		.replace(/(^|[\s(>])\*(?=\S)([^*\n]*?\S)\*(?![\w*])/g, '$1<em>$2</em>')
+		.replace(/\0(\d+)\0/g, (match, index) => codes[index])
+}
+
+function link(url, label) {
+	if (url.startsWith(location.origin + '/') && /^\/[\w-]+(#[\d/]+)?$/.test(url.slice(location.origin.length))) return `<a href="${url.slice(location.origin.length)}">${label || url}</a>`
+	return `<a href="${url}" target="_blank" rel="noopener">${label || (PICTURE.test(url) ? picture(url) : url)}</a>`
+}
+
+function listItems(items, marker) {
+	return items.split('\n').filter(item => item.trim()).map(item => `<li>${item.replace(marker, '')}</li>`).join('')
 }
 
 function picture(url) {
