@@ -89,6 +89,7 @@ else {
 async function start() {
 	document.cookie = `token=${localStorage.token}; path=/api/picture/; max-age=31536000; samesite=strict; secure`
 	document.body.classList.add('signed')
+	for (const name of ['aside', 'thread']) if (localStorage[name + 'Width']) document.body.style.setProperty('--' + name, localStorage[name + 'Width'])
 	const chat = new Chat($('#chat'), new Thread($('#thread')))
 	new Sidebar($('aside'))
 	new Personal($('#personal'))

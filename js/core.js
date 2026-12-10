@@ -109,6 +109,18 @@ export function failure(text) {
 	return `<p class="empty">${text}. <button data-click="retry">Try again</button></p>`
 }
 
+export function resizePane(handle, event, name, width) {
+	const style = document.body.style
+	const move = event => style.setProperty('--' + name, Math.round(width(event)) + 'px')
+	handle.setPointerCapture(event.pointerId)
+	handle.addEventListener('pointermove', move)
+	handle.addEventListener('lostpointercapture', () => {
+		handle.removeEventListener('pointermove', move)
+		localStorage[name + 'Width'] = handle.parentElement.offsetWidth + 'px'
+		style.setProperty('--' + name, localStorage[name + 'Width'])
+	}, {once: true})
+}
+
 export function modal(html, owner, kind = '') {
 	const dialog = $('#modal')
 	dialog.component = owner

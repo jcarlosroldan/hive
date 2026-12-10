@@ -1,4 +1,4 @@
-import {Component, state, watch, errors, api, busy, modal, toast, failure, go, esc, $} from './core.js'
+import {Component, state, watch, errors, api, busy, modal, toast, failure, go, esc, resizePane, $} from './core.js'
 import {icon} from './icons.js'
 import {format, isPicture, caption, quote, clock, daysAgo, when, ago, avatar, avatarOf, roomIcon, hue, title, otherMember, describe} from './format.js'
 
@@ -598,11 +598,6 @@ export class Chat extends Pane {
 export class Thread extends Pane {
 	threaded = true
 
-	constructor(element) {
-		super(element)
-		if (localStorage.threadWidth) $('main').style.setProperty('--thread', localStorage.threadWidth)
-	}
-
 	async open(id) {
 		this.stopEditing()
 		this.clearStaged()
@@ -652,14 +647,7 @@ export class Thread extends Pane {
 	}
 
 	resize(handle, event) {
-		const main = $('main')
-		const move = event => main.style.setProperty('--thread', Math.round(Math.min(Math.max(innerWidth - event.clientX, 288), innerWidth * .6)) + 'px')
-		handle.setPointerCapture(event.pointerId)
-		handle.addEventListener('pointermove', move)
-		handle.addEventListener('lostpointercapture', () => {
-			handle.removeEventListener('pointermove', move)
-			localStorage.threadWidth = main.style.getPropertyValue('--thread')
-		}, {once: true})
+		resizePane(handle, event, 'thread', event => innerWidth - event.clientX)
 	}
 }
 

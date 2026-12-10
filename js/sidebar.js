@@ -1,4 +1,4 @@
-import {Component, state, watch, api, busy, modal, toast, go, esc, $} from './core.js'
+import {Component, state, watch, api, busy, modal, toast, go, esc, resizePane, $} from './core.js'
 import {icon} from './icons.js'
 import {avatar, avatarOf, roomIcon, title, address, otherMember, describe, summary, ago} from './format.js'
 
@@ -33,6 +33,10 @@ export class Sidebar extends Component {
 		this.results = null
 		this.$('header').innerHTML = `<a class="logo" href="/">hive</a><button class="icon" data-click="search" title="Search">${icon('search')}</button><button class="icon" data-click="create" title="New chat">${icon('plus')}</button>`
 		this.render()
+	}
+
+	resize(handle, event) {
+		resizePane(handle, event, 'aside', event => event.clientX)
 	}
 
 	leave(input, event) {

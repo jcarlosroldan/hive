@@ -368,8 +368,9 @@ body:not(.signed) {
 }
 
 body.signed {
+	--aside-width: clamp(16rem, var(--aside, 20rem), 30vw);
 	display: grid;
-	grid-template-columns: 20rem minmax(0, 1fr);
+	grid-template-columns: var(--aside-width) minmax(0, 1fr);
 	padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 	.keyboard & {
 		padding-bottom: 0;
@@ -382,13 +383,35 @@ body.signed {
 		grid-template-columns: minmax(0, 1fr);
 		min-height: 0;
 		&.threaded {
-			grid-template-columns: minmax(0, 1fr) minmax(0, var(--thread, 26rem));
+			grid-template-columns: minmax(0, 1fr) clamp(18rem, var(--thread, 26rem), 100vw - var(--aside-width) - 28rem);
 		}
+	}
+}
+
+.resizer {
+	position: absolute;
+	inset-block: 0;
+	z-index: 1;
+	width: .8rem;
+	cursor: ew-resize;
+	touch-action: none;
+	&::after {
+		content: '';
+		position: absolute;
+		inset: 0 auto 0 calc(50% - 1px);
+		width: 2px;
+		background: var(--green);
+		opacity: 0;
+		transition: opacity .2s;
+	}
+	&:hover::after {
+		opacity: .5;
 	}
 }
 
 aside {
 	display: flex;
+	position: relative;
 	flex-direction: column;
 	min-height: 0;
 	padding: 1rem .75rem max(0rem, 1rem - env(safe-area-inset-bottom));
@@ -408,6 +431,9 @@ aside {
 			margin-left: -.75rem;
 			padding: .55rem 1rem;
 		}
+	}
+	& .resizer {
+		right: -.4rem;
 	}
 	& #personal .person {
 		flex: 1;
@@ -564,24 +590,7 @@ aside {
 	flex-direction: column;
 	min-height: 0;
 	& .resizer {
-		position: absolute;
-		inset: 0 auto 0 -.4rem;
-		z-index: 1;
-		width: .8rem;
-		cursor: ew-resize;
-		touch-action: none;
-		&::after {
-			content: '';
-			position: absolute;
-			inset: 0 auto 0 calc(50% - 1px);
-			width: 2px;
-			background: var(--green);
-			opacity: 0;
-			transition: opacity .2s;
-		}
-		&:hover::after {
-			opacity: .5;
-		}
+		left: -.4rem;
 	}
 	.threaded & {
 		display: flex;
@@ -1344,7 +1353,7 @@ dialog {
 	body.signed {
 		grid-template-columns: minmax(0, 1fr);
 	}
-	body.open aside, body.signed:not(.open) main {
+	body.open aside, body.signed:not(.open) main, aside .resizer {
 		display: none;
 	}
 	#chat header .back {
