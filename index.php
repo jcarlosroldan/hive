@@ -36,7 +36,7 @@ Oink\serve('php/endpoints.php', base_path: '/api');
 <script type="module" src="/js/app.js"></script>
 </head>
 <body>
-<aside><header></header><nav id="conversations"></nav><nav id="personal"></nav></aside>
+<aside><div class="resizer" title="Drag to resize" data-pointerdown="resize"></div><header></header><nav id="conversations"></nav><nav id="personal"></nav></aside>
 <main><section id="chat"></section><section id="thread"></section></main>
 <dialog id="modal"></dialog>
 <div id="toast" popover="manual"></div>
