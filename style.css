@@ -414,7 +414,8 @@ aside {
 	position: relative;
 	flex-direction: column;
 	min-height: 0;
-	padding: 1rem .75rem max(0rem, 1rem - env(safe-area-inset-bottom));
+	margin-bottom: calc(-1 * env(safe-area-inset-bottom));
+	padding: 1rem .75rem max(1rem, env(safe-area-inset-bottom) - 1rem);
 	& header, & #personal {
 		display: flex;
 		align-items: center;
