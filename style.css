@@ -850,6 +850,14 @@ aside {
 			background: none;
 		}
 	}
+	& ul, & ol {
+		margin: .2rem 0;
+		padding-left: 1.3rem;
+		white-space: normal;
+	}
+	& .heading {
+		display: block;
+	}
 	& table {
 		display: block;
 		overflow-x: auto;
