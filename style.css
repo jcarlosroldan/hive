@@ -290,7 +290,7 @@ img.avatar {
 	flex: none;
 	width: var(--size);
 	aspect-ratio: 1;
-	background: oklch(.74 .12 var(--hue));
+	background: color-mix(in oklab, var(--color), #000 15%);
 	color: var(--dark);
 	font: 700 calc(var(--size) * .42)/1 Geist, sans-serif;
 	text-transform: uppercase;
@@ -818,7 +818,7 @@ aside {
 		font-size: .85rem;
 		font-weight: 700;
 		white-space: nowrap;
-		color: oklch(.84 .12 var(--hue));
+		color: var(--color);
 		cursor: pointer;
 		&:hover {
 			text-decoration: none;

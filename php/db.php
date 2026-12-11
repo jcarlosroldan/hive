@@ -43,7 +43,7 @@ function account_delete($id) {
 }
 
 function account_list() {
-	return query('SELECT a.name, a.kind, o.name owner, a.avatar, UNIX_TIMESTAMP(a.created) created, IF(a.used_at > NOW() - INTERVAL 5 HOUR, a.used_5h, NULL) used_5h, IF(a.used_at > NOW() - INTERVAL 7 DAY, a.used_week, NULL) used_week FROM account a LEFT JOIN account o ON o.id = a.owner_id ORDER BY a.kind DESC, a.name')->fetchAll();
+	return query('SELECT a.id, a.name, a.kind, o.name owner, a.avatar, UNIX_TIMESTAMP(a.created) created, IF(a.used_at > NOW() - INTERVAL 5 HOUR, a.used_5h, NULL) used_5h, IF(a.used_at > NOW() - INTERVAL 7 DAY, a.used_week, NULL) used_week FROM account a LEFT JOIN account o ON o.id = a.owner_id ORDER BY a.kind DESC, a.name')->fetchAll();
 }
 
 function account_list_by_owner($owner_id) {

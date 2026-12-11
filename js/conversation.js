@@ -1,6 +1,6 @@
 import {Component, state, watch, errors, api, busy, modal, toast, failure, go, esc, resizePane, $} from './core.js'
 import {icon} from './icons.js'
-import {format, isPicture, caption, quote, clock, daysAgo, when, ago, avatar, avatarOf, roomIcon, hue, title, otherMember, describe} from './format.js'
+import {format, isPicture, caption, quote, clock, daysAgo, when, ago, avatar, avatarOf, roomIcon, color, title, otherMember, describe} from './format.js'
 
 const SKELETON = [[11, 16], [7], [13, 18, 9]].map(group => group.map((width, index) => `<div class="message ${index ? '' : 'first'} ${index === group.length - 1 ? 'last' : ''}"><i class="avatar small skeleton"></i><div class="bubble skeleton" style="width:${width}rem"></div></div>`).join('')).join('')
 const cache = {}
@@ -92,7 +92,7 @@ class Pane extends Component {
 		const stamp = {sending: 'Sending…', failed: 'Not sent', saving: 'Saving…', deleting: 'Deleting…'}[message.state] || (message.edited ? 'edited ' : '') + clock(message.created) + (mine ? icon('check') : '')
 		const reply = message.reply_author ? `<span class="quote" data-click="jump" data-to="${message.reply_to}">${quote(message.reply_author, message.reply_body)}</span>` : ''
 		const replies = !this.threaded && message.replies ? `<button class="replies" data-click="openThread"><span class="repliers">${message.repliers.split(',').slice(0, 3).map(name => avatarOf(name, 'tiny')).join('')}</span><b>${message.replies} ${message.replies > 1 ? 'replies' : 'reply'}</b><small>Last reply ${daysAgo(message.replied) === 0 ? 'at ' + clock(message.replied) : daysAgo(message.replied) === 1 ? 'yesterday' : 'on ' + ago(message.replied)}</small>${icon('next')}</button>` : ''
-		return `<div class="message ${classes}" data-id="${message.id}" style="--hue:${hue(message.author)}">${avatar(message.author, message.kind, 'small', 'data-click="enlarge"')}<div class="bubble" data-click="select">${author}${reply}${format(message.body)}<time>${stamp}</time></div>${reactions(message)}${replies}${actions}</div>`
+		return `<div class="message ${classes}" data-id="${message.id}" style="--color:${color(message.author)}">${avatar(message.author, message.kind, 'small', 'data-click="enlarge"')}<div class="bubble" data-click="select">${author}${reply}${format(message.body)}<time>${stamp}</time></div>${reactions(message)}${replies}${actions}</div>`
 	}
 
 	scrolled(box) {
