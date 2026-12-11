@@ -1,5 +1,6 @@
 import {state, esc} from './core.js'
 
+const COLORS = ['#f4e252', '#bccbfc', '#febcb4', '#ecd0ff', '#fec080', '#7ed8fc', '#c7d64b', '#ffb4f6']
 const PICTURE = new RegExp(`^${location.origin.replace(/\./g, '\\.')}/api/picture/[a-zA-Z0-9]{24}\\.webp$`)
 
 export function format(text) {
@@ -85,7 +86,7 @@ export function ago(time) {
 
 export function avatar(name, kind, size = '', attributes = '') {
 	const version = name === state.me?.name ? state.me.avatar : state.people?.find(person => person.name === name)?.avatar
-	return version ? `<img class="avatar ${kind} ${size}" src="/img/avatar/${encodeURIComponent(name)}.webp?${version}" alt="" ${attributes}>` : `<i class="avatar ${kind} ${size}" style="--hue:${hue(name)}">${esc(name[0])}</i>`
+	return version ? `<img class="avatar ${kind} ${size}" src="/img/avatar/${encodeURIComponent(name)}.webp?${version}" alt="" ${attributes}>` : `<i class="avatar ${kind} ${size}" style="--color:${color(name)}">${esc(name[0])}</i>`
 }
 
 export function avatarOf(name, size = '', attributes = '') {
@@ -96,8 +97,8 @@ export function roomIcon(room, size = '', attributes = '') {
 	return room.kind === 'group' ? `<i class="avatar group ${size}">#</i>` : avatarOf(otherMember(room), size, attributes)
 }
 
-export function hue(name) {
-	return [...name].reduce((sum, char) => (sum * 31 + char.charCodeAt(0)) >>> 0, 7) % 100 + 130
+export function color(name) {
+	return COLORS[(state.people?.find(person => person.name === name)?.id ?? 0) % COLORS.length]
 }
 
 export function title(room) {

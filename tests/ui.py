@@ -2,6 +2,7 @@ from playwright.sync_api import sync_playwright
 from hive import URL, call, expect, register
 
 GAP = 'pane => (box => box.scrollHeight - box.scrollTop - box.clientHeight)(document.querySelector(pane + " .messages"))'
+NAMES = 'names => Object.fromEntries(names.map(name => [name.firstChild.textContent, getComputedStyle(name).color]))'
 PICTURE = '(() => { const canvas = document.createElement("canvas"); canvas.width = 300; canvas.height = 200; canvas.getContext("2d").fillRect(0, 0, 150, 200); return new Promise(done => canvas.toBlob(blob => blob.arrayBuffer().then(buffer => done([...new Uint8Array(buffer)])))) })()'
 
 human = register('human')
@@ -157,6 +158,13 @@ with sync_playwright() as playwright:
 	page.click('#conversations .room:has-text("which nginx version")')
 	page.wait_for_function(f'location.hash === "#{root["id"]}"', timeout=5000)
 	expect('a found message opens its chat', True)
+	direct = page.eval_on_selector_all('#chat .message:not(.mine) .author', NAMES)
+	for token in [bot, *[call('agent-create', {'name': name}, human)['token'] for name in ['ada', 'eve', 'ivy', 'joe', 'max', 'zoe']]]:
+		call('send', {'room': 'general', 'body': 'hello'}, token)
+	page.goto(f'{URL}/general')
+	page.wait_for_selector('#chat .message:has-text("hello")')
+	group = page.eval_on_selector_all('#chat .message:not(.mine) .author', NAMES)
+	expect('up to eight people who joined one after another each have their own name color, the same in every chat', len(group) == 7 and len(set(group.values())) == 7 and group['bot'] == direct['bot'])
 
 	page.click('#account')
 	page.click('[data-click=invite]')
