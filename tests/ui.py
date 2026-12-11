@@ -20,6 +20,7 @@ with sync_playwright() as playwright:
 	page.on('pageerror', lambda error: errors.append(str(error)))
 	page.on('console', lambda message: 'Content Security Policy' in message.text and errors.append(message.text))
 	arrive = lambda pane, body: page.wait_for_selector(f'{pane} .message:not(.sending, .failed):has-text("{body}")', timeout=10000)
+	run = lambda *bodies: [(page.locator(f'#chat .message:has-text("{body}") .author').count(), page.locator(f'#chat .message:has-text("{body}") > .avatar:visible').count()) for body in bodies]
 
 	page.goto(URL)
 	expect('the landing without an invite only logs in', page.locator('.landing [value=register]').count() == 0 and page.is_visible('.landing [value=login]'))
@@ -48,6 +49,7 @@ with sync_playwright() as playwright:
 	call('send', {'room': room, 'body': 'arrives at the bottom'}, bot)
 	arrive('#chat', 'arrives at the bottom')
 	expect('arrivals keep a chat at the bottom there', page.evaluate(GAP, '#chat') < 5)
+	expect('a run of messages from one author shows the name once and the avatar once, by its latest message', run('arrives while scrolled up', 'arrives at the bottom') == [(1, 0), (0, 1)])
 	page.evaluate('document.querySelector("#chat .messages").scrollTop = 0')
 
 	held = []
@@ -68,6 +70,7 @@ with sync_playwright() as playwright:
 	page.fill('#chat .composer textarea', 'offline one')
 	page.keyboard.press('Enter')
 	page.wait_for_selector('#chat .message.failed [data-click=resend]')
+	expect('a message not sent yet already joins the run before it', run('optimistic one', 'offline one') == [(1, 0), (0, 1)])
 	page.unroute('**/api/send')
 	page.click('#chat .message.failed [data-click=resend]')
 	arrive('#chat', 'offline one')
